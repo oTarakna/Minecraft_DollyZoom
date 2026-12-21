@@ -3,9 +3,9 @@
 	"id": "dollyzoom",
 	"version": "${version}",
 	"name": "Dolly Zoom",
-	"description": "Client-side cinematic Dolly Zoom (Vertigo) camera effect",
+	"description": "Client-side cinematic Dolly Zoom (Vertigo) camera effect for Minecraft 26.2.",
 	"authors": [
-		"oTarakna"
+		"dollyzoom"
 	],
 	"license": "CC0-1.0",
 	"environment": "client",

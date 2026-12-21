@@ -39,7 +39,7 @@ public abstract class CameraMixin {
 		Vec3 cameraPos = DollyZoomController.computeCameraPositionWithCollision(this.level, this.entity, partialTick);
 		float[] angles = DollyZoomController.getLookAngles(cameraPos, targetPos);
 
-		this.detached = false;
+		this.detached = DollyZoomController.shouldShowPlayer();
 		this.setRotation(angles[0], angles[1]);
 		this.setPosition(cameraPos);
 	}

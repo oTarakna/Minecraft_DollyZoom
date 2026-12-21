@@ -28,6 +28,7 @@ public final class DollyZoomController {
 	private static final double COLLISION_BUFFER = 0.08;
 
 	private static boolean active = false;
+	private static boolean targetingSelf = false;
 	private static Entity lockedEntity = null;
 	private static Vec3 lockedTargetPos = Vec3.ZERO;
 	private static Vec3 axisFromTarget = new Vec3(0.0, 0.0, 1.0);
@@ -53,6 +54,10 @@ public final class DollyZoomController {
 		return active;
 	}
 
+	public static boolean shouldShowPlayer() {
+		return active && targetingSelf;
+	}
+
 	public static void toggleFocus(Minecraft client, Component zoomInKeyName, Component zoomOutKeyName) {
 		if (active) {
 			reset();
@@ -60,9 +65,10 @@ public final class DollyZoomController {
 			return;
 		}
 
-		if (lockOntoCrosshairTarget(client)) {
+		if (lockOntoTarget(client)) {
+			String key = targetingSelf ? "message.dollyzoom.enabled_player" : "message.dollyzoom.enabled";
 			sendActionBar(client, Component.translatable(
-				"message.dollyzoom.enabled",
+				key,
 				String.format("%.1f", d0),
 				zoomInKeyName,
 				zoomOutKeyName
@@ -74,7 +80,7 @@ public final class DollyZoomController {
 
 	public static void triggerAutoTransition(Minecraft client) {
 		if (!active) {
-			if (!lockOntoCrosshairTarget(client)) {
+			if (!lockOntoTarget(client)) {
 				sendActionBar(client, Component.translatable("message.dollyzoom.no_target"));
 				return;
 			}
@@ -120,7 +126,9 @@ public final class DollyZoomController {
 		prevDistance = start;
 		currentDistance = start;
 
-		sendActionBar(client, Component.translatable("message.dollyzoom.auto_started"));
+		sendActionBar(client, Component.translatable(
+			targetingSelf ? "message.dollyzoom.auto_started_player" : "message.dollyzoom.auto_started"
+		));
 	}
 
 	public static void tick(Minecraft client, boolean zoomInHeld, boolean zoomOutHeld) {
@@ -231,11 +239,16 @@ public final class DollyZoomController {
 
 	public static Vec3 getTargetPosition(float tickDelta) {
 		if (lockedEntity != null && !lockedEntity.isRemoved()) {
-			Vec3 entityPos = lockedEntity.getPosition(tickDelta).add(0.0, lockedEntity.getBbHeight() * 0.5, 0.0);
+			Vec3 entityPos = getEntityFocusPoint(lockedEntity, tickDelta, targetingSelf);
 			lockedTargetPos = entityPos;
 			return entityPos;
 		}
 		return lockedTargetPos;
+	}
+
+	private static Vec3 getEntityFocusPoint(Entity entity, float tickDelta, boolean isPlayerFocus) {
+		double heightFactor = isPlayerFocus ? 0.72 : 0.5;
+		return entity.getPosition(tickDelta).add(0.0, entity.getBbHeight() * heightFactor, 0.0);
 	}
 
 	public static float[] getLookAngles(Vec3 cameraPos, Vec3 targetPos) {
@@ -248,6 +261,7 @@ public final class DollyZoomController {
 
 	public static void reset() {
 		active = false;
+		targetingSelf = false;
 		lockedEntity = null;
 		lockedTargetPos = Vec3.ZERO;
 		manualVelocity = 0.0;
@@ -301,48 +315,56 @@ public final class DollyZoomController {
 		return Mth.clamp(result, MIN_DISTANCE, MAX_DISTANCE);
 	}
 
-	private static boolean lockOntoCrosshairTarget(Minecraft client) {
+	private static boolean lockOntoTarget(Minecraft client) {
 		if (client.level == null || client.player == null) {
 			return false;
 		}
 
 		Camera camera = client.gameRenderer.mainCamera();
 		Vec3 start = camera.position();
-		Vec3 look = new Vec3(camera.forwardVector().x(), camera.forwardVector().y(), camera.forwardVector().z()).normalize();
-		Vec3 end = start.add(look.scale(MAX_DISTANCE));
-
-		BlockHitResult blockHit = client.level.clip(new ClipContext(
-			start,
-			end,
-			ClipContext.Block.OUTLINE,
-			ClipContext.Fluid.NONE,
-			client.player
-		));
-
-		double maxEntityDistSq = MAX_DISTANCE * MAX_DISTANCE;
-		if (blockHit.getType() != HitResult.Type.MISS) {
-			maxEntityDistSq = blockHit.getLocation().distanceToSqr(start);
-		}
-
-		AABB searchBox = client.player.getBoundingBox().expandTowards(look.scale(MAX_DISTANCE)).inflate(1.0);
-		EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(
-			client.player,
-			start,
-			end,
-			searchBox,
-			entity -> !entity.isSpectator() && entity.isPickable(),
-			maxEntityDistSq
-		);
 
 		Vec3 target;
 		Entity hitEntity = null;
-		if (entityHit != null) {
-			hitEntity = entityHit.getEntity();
-			target = hitEntity.getPosition(1.0f).add(0.0, hitEntity.getBbHeight() * 0.5, 0.0);
-		} else if (blockHit.getType() != HitResult.Type.MISS) {
-			target = blockHit.getLocation();
+		boolean isThirdPerson = !client.options.getCameraType().isFirstPerson();
+
+		if (isThirdPerson) {
+			hitEntity = client.player;
+			target = getEntityFocusPoint(client.player, 1.0f, true);
 		} else {
-			return false;
+			Vec3 look = new Vec3(camera.forwardVector().x(), camera.forwardVector().y(), camera.forwardVector().z()).normalize();
+			Vec3 end = start.add(look.scale(MAX_DISTANCE));
+
+			BlockHitResult blockHit = client.level.clip(new ClipContext(
+				start,
+				end,
+				ClipContext.Block.OUTLINE,
+				ClipContext.Fluid.NONE,
+				client.player
+			));
+
+			double maxEntityDistSq = MAX_DISTANCE * MAX_DISTANCE;
+			if (blockHit.getType() != HitResult.Type.MISS) {
+				maxEntityDistSq = blockHit.getLocation().distanceToSqr(start);
+			}
+
+			AABB searchBox = client.player.getBoundingBox().expandTowards(look.scale(MAX_DISTANCE)).inflate(1.0);
+			EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(
+				client.player,
+				start,
+				end,
+				searchBox,
+				entity -> !entity.isSpectator() && entity.isPickable(),
+				maxEntityDistSq
+			);
+
+			if (entityHit != null) {
+				hitEntity = entityHit.getEntity();
+				target = getEntityFocusPoint(hitEntity, 1.0f, false);
+			} else if (blockHit.getType() != HitResult.Type.MISS) {
+				target = blockHit.getLocation();
+			} else {
+				return false;
+			}
 		}
 
 		Vec3 fromTarget = start.subtract(target);
@@ -357,6 +379,7 @@ public final class DollyZoomController {
 			currentCameraFov = client.options.fov().get();
 		}
 
+		targetingSelf = isThirdPerson;
 		lockedEntity = hitEntity;
 		lockedTargetPos = target;
 		axisFromTarget = fromTarget.normalize();

@@ -5,8 +5,10 @@
 	"key.dollyzoom.zoom_in": "Dolly Zoom In (Aproximar)",
 	"key.dollyzoom.zoom_out": "Dolly Zoom Out (Afastar)",
 	"message.dollyzoom.enabled": "Dolly Zoom (Manual): Alvo a %s m — Segure [%s] / [%s]",
+	"message.dollyzoom.enabled_player": "Dolly Zoom (Player F5): Foco no jogador (%s m) — Segure [%s] / [%s]",
 	"message.dollyzoom.manual_status": "Dolly Zoom: %s m | FOV %s°",
 	"message.dollyzoom.disabled": "Dolly Zoom DESATIVADO",
 	"message.dollyzoom.no_target": "Dolly Zoom: Nenhum alvo na mira",
-	"message.dollyzoom.auto_started": "Dolly Zoom: Transição automática"
+	"message.dollyzoom.auto_started": "Dolly Zoom: Transição automática",
+	"message.dollyzoom.auto_started_player": "Dolly Zoom (Player F5): Transição automática"
 }

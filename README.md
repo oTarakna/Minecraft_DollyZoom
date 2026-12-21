@@ -10,7 +10,7 @@ $$\text{fov} = \text{toDegrees}\!\left(2 \cdot \arctan\!\left(\frac{d_0}{d} \cdo
 
 - **Safe clamps:** FOV `5°`–`130°`, distance `0.5`–`48.0` blocks.
 - **Block collision:** 8-corner volumetric raycast prevents the camera from clipping through walls, trees, or blocks while keeping the FOV synchronized with the clamped distance.
-- **Cinematic view:** automatically hides the player model and first-person hand while active, and resets cleanly when disconnecting from a world.
+- **Cinematic view:** in first-person, automatically hides the player model and first-person hand while focusing on a world block/entity; in third-person (`F5` back or front), locks onto the player itself so you can shoot classic Vertigo shots centered on your character! Resets cleanly when disconnecting from a world.
 
 ## Controls (all editable in Minecraft Controls -> Dolly Zoom)
 
