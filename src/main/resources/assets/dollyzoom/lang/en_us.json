@@ -1,0 +1,12 @@
+{
+	"key.category.dollyzoom.main": "Dolly Zoom",
+	"key.dollyzoom.toggle_focus": "Toggle Dolly Zoom Focus (Manual)",
+	"key.dollyzoom.auto_transition": "Auto Dolly Zoom Transition",
+	"key.dollyzoom.zoom_in": "Dolly Zoom In (Closer)",
+	"key.dollyzoom.zoom_out": "Dolly Zoom Out (Farther)",
+	"message.dollyzoom.enabled": "Dolly Zoom (Manual): Locked at %s m — Hold [%s] / [%s]",
+	"message.dollyzoom.manual_status": "Dolly Zoom: %s m | FOV %s°",
+	"message.dollyzoom.disabled": "Dolly Zoom OFF",
+	"message.dollyzoom.no_target": "Dolly Zoom: No target in sight",
+	"message.dollyzoom.auto_started": "Dolly Zoom: Auto transition"
+}
